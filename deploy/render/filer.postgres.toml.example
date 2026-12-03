@@ -1,0 +1,35 @@
+# SeaweedFS Filer PostgreSQL metadata config template
+# Compatible with Supabase Pooler, Neon, Render Postgres, or self-hosted Postgres.
+# To use manually: copy to /etc/seaweedfs/filer.toml (or current dir as filer.toml).
+# On Render: set PG_HOST / PG_USER / PG_PASSWORD / PG_DATABASE env vars and
+# entrypoint.sh will generate /etc/seaweedfs/filer.toml automatically.
+
+[filer.options]
+recursive_delete = false
+
+[leveldb2]
+enabled = false
+
+[postgres2]
+enabled = true
+createTable = """
+  CREATE TABLE IF NOT EXISTS "%s" (
+    dirhash   BIGINT,
+    name      VARCHAR(65535),
+    directory VARCHAR(65535),
+    meta      bytea,
+    PRIMARY KEY (dirhash, name)
+  );
+"""
+hostname = "aws-1-ap-south-1.pooler.supabase.com"
+port = 5432
+username = "postgres.your-project-ref"
+password = "your-db-password"
+database = "postgres"
+schema = "seaweedfs"
+sslmode = "require"
+connection_max_idle = 2
+connection_max_open = 3
+connection_max_lifetime_seconds = 300
+pgbouncer_compatible = true
+

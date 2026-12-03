@@ -1,0 +1,24 @@
+{
+	auto_https off
+	admin off
+}
+
+:{$PORT:10000} {
+	handle /healthz {
+		respond "ok" 200
+	}
+
+	@console_root path /console /console/
+	redir @console_root /console/admin 302
+
+	handle /console/* {
+		reverse_proxy 127.0.0.1:12535
+	}
+
+	handle {
+		reverse_proxy 127.0.0.1:8333 {
+			flush_interval -1
+		}
+	}
+}
+
